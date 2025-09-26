@@ -17,7 +17,18 @@ const AuthProvider = ({children}) => {
     const [token, setToken] = useState(localStorage.getItem('token'))
 }
 
-useEffect(()=> {
+useEffect(() => {
+    if (token){
+        axios.defaults.headers.common['Authorisation'] = `Bearer
+        ${token}`;
+        localStorage.setItem('token', token);
+    }else{
+        delete axios.defaults.headers.common['Authorization'];
+        localStorage.removeItem('token');
+    }
+});
+
+useEffect(() => {
     const checkAuth = async () => {
         if (token){
             try{
@@ -47,7 +58,29 @@ const login => async (email, password) => {
     catch (error){
         return {
             'success': false,
-            'error': 'error autorization'
+            'error': 'error authorization'
         };
     }
 };
+
+const register = async (userData) => {
+    try:
+        const response = await axios.post(`http://localhost/api/register`, {userData});
+        const {access_token, user} = response.data;
+        setToken(access_token)
+        setUser(user)
+        return {
+        'success': true
+        }
+    catch{
+        return (error) {
+        'success': false,
+        error: 'error registration'
+        }
+   }
+}
+
+const logout = () {
+    setToken(null);
+    setUser(null);
+}
