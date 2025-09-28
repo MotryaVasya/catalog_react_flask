@@ -7,7 +7,7 @@ from werkzeug.security import  generate_password_hash, check_password_hash
 
 auth_bp = Blueprint('auth', __name__)
 
-@auth_bp.route('/api/register', methods=['POST'])
+@auth_bp.route('/api/register', methods=['POST'], endpoint='register')
 def register():
     try:
         data = request.get_json()
@@ -17,14 +17,14 @@ def register():
             if not data.get(field):
                 return  jsonify({'error': f'поле {field}  обязательно'}), 400
 
-        if User.get.filter_by(email=data.get(data['email'])).first():
+        if User.query.filter_by(email=data.get(data['email'])).first():
             return jsonify({'error': 'такой пользователь уже существует '}), 409
 
         user = User(
             email=data['email'],
             first_name=data['first_name'],
             last_name=data['last_name'],
-            phone=data['phone']
+            phone=data.get('phone')
         )
         user.set_password(data['password'])
         db.session.add(user)
@@ -41,13 +41,13 @@ def register():
         db.session.rollback()
         return jsonify({'error': str(e)}), 500
 
-@auth_bp.route('/api/login', methods=['POST'])
+@auth_bp.route('/api/login', methods=['POST'], endpoint='login')
 def login():
     try:
         data = request.get_json()
         if not data.get('email') or not data.get('password'):
             return jsonify({'error': 'no email or password'}), 400
-        user = User.get.filter_by(email=data.get('email')).first()
+        user = User.query.filter_by(email=data.get('email')).first()
         if not user or not user.check_password(user.password, data.get('password')):
             return jsonify({'error': 'no such user and no success password'}), 401
         access_token = create_access_token(identity=user.id)

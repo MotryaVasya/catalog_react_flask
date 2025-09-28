@@ -3,7 +3,7 @@ import axios from 'axios';
 
 const AuthContext = createContext()
 
-const useAuth = () => {
+export const useAuth = () => {
     const context = useContext(AuthContext);
     if (!context){
         throw new Error('must use AuthProvider')
@@ -11,7 +11,7 @@ const useAuth = () => {
     return context;
 };
 
-const AuthProvider = ({children}) => {
+export const AuthProvider = ({children}) => {
     const [user, setUser] = useState(null)
     const [loading, setLoading] = useState(true)
     const [token, setToken] = useState(localStorage.getItem('token'))
@@ -38,6 +38,8 @@ useEffect(() => {
             catch (error){
                 console.log('auth failed', error);
                 logout();
+                setToken(null);
+                setUser(null)
             }
         }
         setLoading(false);
@@ -45,7 +47,7 @@ useEffect(() => {
     checkAuth()
 }, [token]);
 
-const login => async (email, password) => {
+const login = async (email, password) => {
     try{
         const response = await axios.post(`http://localhost:5000/api/login`, {
             email, password
@@ -53,7 +55,7 @@ const login => async (email, password) => {
         const { access_token, user } = response.data;
         setToken(access_token);
         setUser(user);
-        return {'success':: true}
+        return {'success': true}
     }
     catch (error){
         return {
@@ -64,23 +66,24 @@ const login => async (email, password) => {
 };
 
 const register = async (userData) => {
-    try:
+    try{
         const response = await axios.post(`http://localhost/api/register`, {userData});
         const {access_token, user} = response.data;
         setToken(access_token)
         setUser(user)
         return {
-        'success': true
-        }
-    catch{
-        return (error) {
+        'success': true}
+    }catch (error) {
+        return {
         'success': false,
         error: 'error registration'
         }
    }
 }
 
-const logout = () {
+const logout = () => {
     setToken(null);
     setUser(null);
 }
+
+export default AuthProvider;

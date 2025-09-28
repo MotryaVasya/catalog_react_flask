@@ -1,7 +1,7 @@
 from flask import Flask, request, jsonify, app
 from flask_cors import CORS
 from database import db
-from models import Category, Product, Brand
+from models import Category, Product, Brand, setup_relationships
 from config import Config
 import os
 from auth import auth_bp
@@ -13,11 +13,13 @@ def create_app():
     app.config.from_object(Config)
     db.init_app(app)
     jwt = JWTManager(app)
-    app.register_blueprint(auth_bp)
     CORS(app)
+
+    app.register_blueprint(auth_bp)
 
     with app.app_context():
         db.create_all()
+        setup_relationships()
         if Category.query.count() == 0:
             init_sample_data()
 
@@ -25,8 +27,8 @@ def create_app():
     def get_products():
         try:
             category_filter = request.args.get('category')
-            min_price_filter = request.args.get('min_price')
-            max_price_filter = request.args.get('max_price')
+            min_price_filter = request.args.get('minPrice')
+            max_price_filter = request.args.get('maxPrice')
 
             query = Product.query
 
@@ -35,7 +37,7 @@ def create_app():
                                   for slug in category_filter.split(',')
                                   if slug.strip()]
                 if category_slugs:
-                    query = query.filter(Category.slug in category_slugs)
+                    query = query.join(Category).filter(Category.slug in category_slugs)
             if min_price_filter:
                 try:
                     min_price_float = float(min_price_filter)

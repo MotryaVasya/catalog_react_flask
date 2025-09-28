@@ -1,9 +1,16 @@
 import React, { useState, useEffect } from 'react';
+import {BrowserRouter as Router, Routes, Route} from 'react-router-dom';
+import {AuthProvider} from './components/AuthContext';
+import Navigation from './components/Navigation'
 import Header from './components/Header';
 import FilterPanel from './components/FilterPanel';
 import ProductList from './components/ProductList';
 import useProducts from './hooks/useProducts';
+import Login from './components/Login';
+import Register from './components/Register';
+import Profile from './components/Profile';
 import './styles/App.css';
+import ProtectedRoute from './components/ProtectedRoute';
 
 function App() {
   const [filters, setFilters] = useState({
@@ -40,23 +47,31 @@ function App() {
   };
 
   return (
+    <AuthProvider>
+    <Router>
     <div className="app">
-      <Header />
+      <Navigation />
+      <Routes>
+        <Route path='/' element={
+      <><Header /><div className="main-content">
+                <FilterPanel
+                  filters={filters}
+                  onFilterChange={handleFilterChange} />
 
-      <div className="main-content">
-        <FilterPanel
-          filters={filters}
-          onFilterChange={handleFilterChange}
-        />
-
-        <ProductList
-          products={products}
-          loading={loading}
-          error={error}
-        />
-      </div>
+                <ProductList
+                  products={products}
+                  loading={loading}
+                  error={error} />
+              </div></>
+        } />
+        <Route path='/login' element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+        </Routes>
     </div>
-  );
+    </Router> 
+    </AuthProvider>
+    );
 }
 
 export default App;

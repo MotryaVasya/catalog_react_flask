@@ -120,3 +120,29 @@ class User(db.Model):
             return User.query.get(data['user_id'])
         except:
             return None
+        
+
+class Order(db.Model):
+    __tablename__ = 'orders'
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    total_amount = db.Column(db.Numeric(10, 2), nullable=False)
+    status = db.Column(db.String(50), default='pending')
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'user_id': self.user_id,
+            'total_amount': float(self.total_amount) if self.total_amount else None,
+            'status': self.status,
+            'created_at': self.created_at.isoformat() if self.created_at else None
+        }
+
+
+def setup_relationships():
+    Category.products = db.relationship('Product', backref='category', lazy=True)
+    Brand.products = db.relationship('Product', backref='brand', lazy=True)
+    User.orders = db.relationship('Order', backref='user', lazy=True)
